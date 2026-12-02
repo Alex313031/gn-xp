@@ -17,7 +17,7 @@ permissions:
 
 # Update Ninja/MinGW version here
 env:
-  NINJA_BASE_URL: https://github.com/Alex313031/ninja-xp/releases/download/v1.13.2xp6
+  NINJA_BASE_URL: https://github.com/Alex313031/ninja-xp/releases/download/v1.13.3
   MINGW_BASE_URL: https://github.com/Alex313031/mingw-build/releases/download/20261108
 
 jobs:
@@ -64,11 +64,11 @@ jobs:
         # unzip it into a dedicated dir and prepend that to PATH for subsequent
         # steps. Writing to $GITHUB_PATH prepends, so this ninja shadows any system copy.
         run: |
-          wget "${NINJA_BASE_URL}/ninja_linux.zip"
+          wget "${NINJA_BASE_URL}/ninja_linux_x64.zip"
           mkdir -p "$HOME/ninja-bin"
-          unzip -o ninja_linux.zip -d "$HOME/ninja-bin"
+          unzip -o ninja_linux_x64.zip -d "$HOME/ninja-bin"
           chmod +x "$HOME/ninja-bin/ninja"
-          rm -f ninja_linux.zip
+          rm -f ninja_linux_x64.zip
           "$HOME/ninja-bin/ninja" --version   # fail fast if it can't run here
           echo "$HOME/ninja-bin" >> "$GITHUB_PATH"
 
