@@ -161,10 +161,19 @@ bool FilesystemStringsEqual(const base::FilePath::StringType& a,
   // Note: The documentation for CompareString says it runs fastest on
   // null-terminated strings with -1 passed for the length, so we do that here.
   // There should not be embedded nulls in filesystem strings.
-  return ::CompareString(LOCALE_USER_DEFAULT, LINGUISTIC_IGNORECASE,
-                         reinterpret_cast<LPCWSTR>(a.c_str()), -1,
-                         reinterpret_cast<LPCWSTR>(b.c_str()),
-                         -1) == CSTR_EQUAL;
+  //
+  // LINGUISTIC_IGNORECASE only exists on Vista and later. Older systems reject
+  // it with ERROR_INVALID_FLAGS, so CompareString returns 0 and every
+  // comparison would come out "not equal". Fall back to NORM_IGNORECASE there.
+  int result = ::CompareString(LOCALE_USER_DEFAULT, LINGUISTIC_IGNORECASE,
+                               reinterpret_cast<LPCWSTR>(a.c_str()), -1,
+                               reinterpret_cast<LPCWSTR>(b.c_str()), -1);
+  if (result == 0) {
+    result = ::CompareString(LOCALE_USER_DEFAULT, NORM_IGNORECASE,
+                             reinterpret_cast<LPCWSTR>(a.c_str()), -1,
+                             reinterpret_cast<LPCWSTR>(b.c_str()), -1);
+  }
+  return result == CSTR_EQUAL;
 #else
   // Assume case-sensitive filesystems on non-Windows.
   return a == b;

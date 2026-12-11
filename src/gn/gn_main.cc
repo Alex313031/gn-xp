@@ -51,13 +51,18 @@ int main(int argc, char** argv) {
     // Make "-h" and "--help" default to help command.
     command = commands::kHelp;
   } else if (cmdline.HasSwitch(switches::kVersion)) {
-    // Make "--version" print the version and exit.
-    OutputString(std::string(kGNProductName) + " " + LAST_COMMIT_POSITION +
-                 "\n");
+    // Make "--version" print the version and exit. Only the bare version goes
+    // to stdout, exactly like upstream GN ("2345 (abcdef012345)"), so scripts
+    // that capture and parse it keep working. The product name and host OS
+    // are extras for humans and go to stderr.
+    fprintf(stderr, "%s\n", kGNProductName);
+    fflush(stderr);
+    printf("%s\n", LAST_COMMIT_POSITION);
+    fflush(stdout);
     // On Windows, also report the host OS version (empty elsewhere).
     std::string os_version = OperatingSystemVersion();
     if (!os_version.empty()) {
-      OutputString("Running on " + os_version + "\n");
+      fprintf(stderr, "Running on %s\n", os_version.c_str());
     }
     exit(0);
   } else if (args.empty()) {
